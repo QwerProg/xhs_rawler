@@ -1,0 +1,24 @@
+# Web Framework
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+
+# Async Database
+sqlalchemy[asyncio]==2.0.25
+asyncmy==0.2.9
+
+# Browser Automation
+playwright==1.41.0
+
+# Object Storage
+minio==7.2.3
+
+# HTTP Client
+aiohttp==3.9.1
+aiofiles==23.2.1
+
+# Configuration
+pydantic-settings==2.1.0
+python-dotenv==1.0.0
+
+# Utilities
+python-dateutil==2.8.2
