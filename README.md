@@ -2,43 +2,56 @@
 
 基于 **FastAPI + Playwright + MySQL + MinIO** ，采用异步生产者-消费者架构。
 
-## ✨ 功能特点
+## 功能特点
 
 | 功能 | 描述 |
 |------|------|
-| 🚀 异步架构 | 生产者-消费者模式，数据库轮询实现任务队列 |
-| 📦 批量爬取 | 支持 50-100 个关键词并发处理 |
-| 📝 完整数据 | 标题、内容、点赞、收藏、评论数、分享数 |
-| 🖼️ 媒体存储 | 自动下载图片/视频到 MinIO 对象存储 |
-| 💬 评论采集 | 支持爬取笔记评论及子评论 |
-| 🔄 自动重试 | 失败任务自动重试，支持配置最大重试次数 |
-| 📊 RESTful API | 标准接口，易于集成 |
+| 异步架构 | 生产者-消费者模式，数据库轮询实现任务队列 |
+| 批量爬取 | 支持 50-100 个关键词并发处理 |
+| 完整数据 | 标题、内容、点赞、收藏、评论数、分享数 |
+| 媒体存储 | 自动下载图片/视频到 MinIO 对象存储 |
+| 评论采集 | 支持爬取笔记评论及子评论 |
+| 自动重试 | 失败任务自动重试，支持配置最大重试次数 |
+| RESTful API | 标准接口，易于集成 |
 
-## 🏗️ 系统架构
+## 📁 项目结构
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                       FastAPI Server                        │
-├─────────────────────────────────────────────────────────────┤
-│  API Layer (/api/crawl)                                     │
-│  ├── POST /task        - 创建爬取任务                        │
-│  ├── GET  /keywords    - 查询关键词列表                       │
-│  ├── GET  /result      - 查询爬取结果                        │
-│  └── GET  /task/status - 查询任务状态                        │
-├─────────────────────────────────────────────────────────────┤
-│  Services Layer                                             │
-│  ├── TaskProducer  - 生产搜索/详情/评论任务                   │
-│  ├── TaskConsumer  - 消费任务，调度爬虫执行                   │
-│  ├── Crawler       - Playwright 浏览器爬虫                   │
-│  └── MinioClient   - 媒体文件上传到 MinIO                    │
-├─────────────────────────────────────────────────────────────┤
-│  Data Layer                                                 │
-│  ├── MySQL    - 关键词、笔记、评论、任务队列                   │
-│  └── MinIO    - 图片、视频对象存储                            │
-└─────────────────────────────────────────────────────────────┘
+xhs_rawler/
+├── app/
+│   ├── main.py              # FastAPI 应用入口
+│   ├── config.py            # 配置管理
+│   ├── database.py          # 异步数据库连接
+│   ├── models/              # SQLAlchemy ORM 模型
+│   │   ├── keyword.py       # 关键词模型
+│   │   ├── note.py          # 笔记模型
+│   │   ├── comment.py       # 评论模型
+│   │   ├── media.py         # 媒体模型
+│   │   └── task.py          # 任务模型
+│   ├── schemas/             # Pydantic 请求/响应模型
+│   │   ├── crawl.py         # 爬取任务模型
+│   │   ├── keyword.py       # 关键词模型
+│   │   ├── note.py          # 笔记模型
+│   │   └── result.py        # 结果模型
+│   ├── api/                 # API 路由
+│   │   └── crawl.py         # 爬取相关接口
+│   ├── services/            # 业务逻辑层
+│   │   ├── crawler.py       # Playwright 爬虫核心
+│   │   ├── task_producer.py # 任务生产者
+│   │   ├── task_consumer.py # 任务消费者
+│   │   └── minio_client.py  # MinIO 客户端
+│   └── utils/               # 工具函数
+│       └── helpers.py       # 通用工具
+├── cookies.json             # 小红书登录 Cookie
+├── docker-compose.yml       # Docker 服务编排
+├── init.sql                 # 数据库初始化脚本
+├── requirements.txt         # Python 依赖
+├── create_cookies.py        # Cookie 获取脚本
+├── download_media.py        # 媒体下载工具
+└── README.md
 ```
 
-## 🚀 快速开始
+## QuickStart
 
 ### 1. 启动基础设施
 
@@ -62,7 +75,7 @@ pip install -r requirements.txt
 playwright install chromium
 ```
 
-### 3. 配置 Cookie（重要⚠️）
+### 3. 配置 Cookie
 
 由于小红书的反爬机制，需要手动登录获取 Cookie：
 
@@ -215,7 +228,7 @@ GET /api/crawl/task/status?keyword_id=1
 }
 ```
 
-## 📁 项目结构
+## 项目结构
 
 ```
 xhs_rawler/
@@ -252,7 +265,7 @@ xhs_rawler/
 └── README.md
 ```
 
-## ⚙️ 配置说明
+## 配置说明
 
 可通过环境变量或 `.env` 文件配置：
 
@@ -280,7 +293,7 @@ HEADLESS=true                # 是否无头模式运行
 COOKIES_FILE=cookies.json    # Cookie 文件路径
 ```
 
-## 📊 数据库表结构
+## 数据库表结构
 
 | 表名 | 说明 |
 |------|------|
@@ -290,7 +303,7 @@ COOKIES_FILE=cookies.json    # Cookie 文件路径
 | `media` | 媒体表，存储图片/视频 URL 及 MinIO 地址 |
 | `crawl_tasks` | 任务队列表，生产者-消费者模式的任务调度 |
 
-## ⚠️ 注意事项
+## 注意事项
 
 1. **反爬机制**：小红书有严格的反爬措施，请适当控制爬取频率
 2. **Cookie 过期**：Cookie 会定期过期（通常 7-30 天），需要重新登录获取
@@ -298,7 +311,7 @@ COOKIES_FILE=cookies.json    # Cookie 文件路径
 4. **单消费者**：建议保持单消费者运行，避免账号被封禁
 5. **IP 限制**：高频请求可能触发 IP 限制，建议配合代理使用
 
-## 🔗 服务地址
+## 服务地址
 
 | 服务 | 地址 | 说明 |
 |------|------|------|
@@ -306,7 +319,7 @@ COOKIES_FILE=cookies.json    # Cookie 文件路径
 | ReDoc | http://localhost:8000/redoc | 备用文档 |
 | MinIO 控制台 | http://localhost:9001 | 用户名/密码: minioadmin |
 
-## 📝 开发脚本
+## 开发脚本
 
 ```bash
 # 测试评论爬取
