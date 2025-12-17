@@ -228,42 +228,6 @@ GET /api/crawl/task/status?keyword_id=1
 }
 ```
 
-## 项目结构
-
-```
-xhs_rawler/
-├── app/
-│   ├── main.py              # FastAPI 应用入口
-│   ├── config.py            # 配置管理
-│   ├── database.py          # 异步数据库连接
-│   ├── models/              # SQLAlchemy ORM 模型
-│   │   ├── keyword.py       # 关键词模型
-│   │   ├── note.py          # 笔记模型
-│   │   ├── comment.py       # 评论模型
-│   │   ├── media.py         # 媒体模型
-│   │   └── task.py          # 任务模型
-│   ├── schemas/             # Pydantic 请求/响应模型
-│   │   ├── crawl.py         # 爬取任务模型
-│   │   ├── keyword.py       # 关键词模型
-│   │   ├── note.py          # 笔记模型
-│   │   └── result.py        # 结果模型
-│   ├── api/                 # API 路由
-│   │   └── crawl.py         # 爬取相关接口
-│   ├── services/            # 业务逻辑层
-│   │   ├── crawler.py       # Playwright 爬虫核心
-│   │   ├── task_producer.py # 任务生产者
-│   │   ├── task_consumer.py # 任务消费者
-│   │   └── minio_client.py  # MinIO 客户端
-│   └── utils/               # 工具函数
-│       └── helpers.py       # 通用工具
-├── cookies.json             # 小红书登录 Cookie
-├── docker-compose.yml       # Docker 服务编排
-├── init.sql                 # 数据库初始化脚本
-├── requirements.txt         # Python 依赖
-├── create_cookies.py        # Cookie 获取脚本
-├── download_media.py        # 媒体下载工具
-└── README.md
-```
 
 ## 配置说明
 
